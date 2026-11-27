@@ -1,382 +1,78 @@
 [
-[
-"ABEV3",
-"Ambev",
-"Bebidas"
-],
-[
-"ALOS3",
-"Allos",
-"Shoppings"
-],
-[
-"ASAI3",
-"Assaí",
-"Varejo alimentar"
-],
-[
-"AURE3",
-"Auren",
-"Energia elétrica"
-],
-[
-"AXIA3",
-"Axia Energia",
-"Energia elétrica"
-],
-[
-"AZZA3",
-"Azzas 2154",
-"Varejo de moda"
-],
-[
-"B3SA3",
-"B3",
-"Bolsa e serviços financeiros"
-],
-[
-"BBAS3",
-"Banco do Brasil",
-"Bancos"
-],
-[
-"BBDC3",
-"Bradesco ON",
-"Bancos"
-],
-[
-"BBDC4",
-"Bradesco",
-"Bancos"
-],
-[
-"BBSE3",
-"BB Seguridade",
-"Seguros"
-],
-[
-"BEEF3",
-"Minerva",
-"Frigoríficos"
-],
-[
-"BPAC11",
-"BTG Pactual",
-"Bancos"
-],
-[
-"BRAP4",
-"Bradespar",
-"Mineração"
-],
-[
-"BRAV3",
-"Brava",
-"Petróleo"
-],
-[
-"CEAB3",
-"C&A",
-"Varejo de moda"
-],
-[
-"CMIG4",
-"Cemig",
-"Energia elétrica"
-],
-[
-"CMIN3",
-"CSN Mineração",
-"Mineração"
-],
-[
-"COGN3",
-"Cogna",
-"Educação"
-],
-[
-"CPFE3",
-"CPFL",
-"Energia elétrica"
-],
-[
-"CPLE3",
-"Copel",
-"Energia elétrica"
-],
-[
-"CSAN3",
-"Cosan",
-"Holding e combustíveis"
-],
-[
-"CSMG3",
-"Copasa",
-"Saneamento"
-],
-[
-"CSNA3",
-"CSN",
-"Siderurgia"
-],
-[
-"CURY3",
-"Cury",
-"Construção"
-],
-[
-"CXSE3",
-"Caixa Seguridade",
-"Seguros"
-],
-[
-"CYRE3",
-"Cyrela",
-"Construção"
-],
-[
-"DIRR3",
-"Direcional",
-"Construção"
-],
-[
-"EGIE3",
-"Engie Brasil",
-"Energia elétrica"
-],
-[
-"EMBJ3",
-"Embraer",
-"Aviação e defesa"
-],
-[
-"ENEV3",
-"Eneva",
-"Energia e gás"
-],
-[
-"ENGI11",
-"Energisa",
-"Energia elétrica"
-],
-[
-"EQTL3",
-"Equatorial",
-"Energia elétrica"
-],
-[
-"FLRY3",
-"Fleury",
-"Saúde"
-],
-[
-"GGBR4",
-"Gerdau",
-"Siderurgia"
-],
-[
-"GOAU4",
-"Metalúrgica Gerdau",
-"Siderurgia"
-],
-[
-"HAPV3",
-"Hapvida",
-"Saúde"
-],
-[
-"HYPE3",
-"Hypera",
-"Farmacêutica"
-],
-[
-"IGTI11",
-"Iguatemi",
-"Shoppings"
-],
-[
-"ISAE4",
-"ISA Energia",
-"Energia elétrica"
-],
-[
-"ITSA4",
-"Itaúsa",
-"Bancos"
-],
-[
-"ITUB4",
-"Itaú Unibanco",
-"Bancos"
-],
-[
-"KLBN11",
-"Klabin",
-"Papel e celulose"
-],
-[
-"LREN3",
-"Lojas Renner",
-"Varejo de moda"
-],
-[
-"MBRF3",
-"MBRF (Marfrig)",
-"Frigoríficos"
-],
-[
-"MGLU3",
-"Magazine Luiza",
-"Varejo"
-],
-[
-"MOTV3",
-"Motiva",
-"Infraestrutura"
-],
-[
-"MRVE3",
-"MRV",
-"Construção"
-],
-[
-"MULT3",
-"Multiplan",
-"Shoppings"
-],
-[
-"NATU3",
-"Natura",
-"Consumo"
-],
-[
-"PETR3",
-"Petrobras ON",
-"Petróleo"
-],
-[
-"PETR4",
-"Petrobras",
-"Petróleo"
-],
-[
-"POMO4",
-"Marcopolo",
-"Indústria"
-],
-[
-"PRIO3",
-"PRIO",
-"Petróleo"
-],
-[
-"PSSA3",
-"Porto Seguro",
-"Seguros"
-],
-[
-"RADL3",
-"Raia Drogasil",
-"Farmácias"
-],
-[
-"RAIL3",
-"Rumo",
-"Logística"
-],
-[
-"RDOR3",
-"Rede D'Or",
-"Saúde"
-],
-[
-"RENT3",
-"Localiza",
-"Aluguel de carros"
-],
-[
-"SANB11",
-"Santander",
-"Bancos"
-],
-[
-"SBSP3",
-"Sabesp",
-"Saneamento"
-],
-[
-"SMFT3",
-"Smart Fit",
-"Consumo"
-],
-[
-"SUZB3",
-"Suzano",
-"Papel e celulose"
-],
-[
-"TAEE11",
-"Taesa",
-"Energia elétrica"
-],
-[
-"TEND3",
-"Tenda",
-"Construção"
-],
-[
-"TIMS3",
-"TIM",
-"Telecom"
-],
-[
-"TOTS3",
-"Totvs",
-"Tecnologia"
-],
-[
-"UGPA3",
-"Ultrapar",
-"Combustíveis"
-],
-[
-"USIM5",
-"Usiminas",
-"Siderurgia"
-],
-[
-"VALE3",
-"Vale",
-"Mineração"
-],
-[
-"VAMO3",
-"Vamos",
-"Aluguel de máquinas"
-],
-[
-"VBBR3",
-"Vibra",
-"Combustíveis"
-],
-[
-"VIVA3",
-"Vivara",
-"Varejo"
-],
-[
-"VIVT3",
-"Vivo",
-"Telecom"
-],
-[
-"WEGE3",
-"WEG",
-"Indústria"
-],
-[
-"YDUQ3",
-"Yduqs",
-"Educação"
-]
+["ABEV3", "Ambev", "Bebidas"],
+["ALOS3", "Allos", "Shoppings"],
+["ASAI3", "Assaí", "Varejo alimentar"],
+["AURE3", "Auren", "Energia elétrica"],
+["AXIA3", "Axia Energia", "Energia elétrica"],
+["AZZA3", "Azzas 2154", "Varejo de moda"],
+["B3SA3", "B3", "Bolsa e serviços financeiros", "09346601000125"],
+["BBAS3", "Banco do Brasil", "Bancos"],
+["BBDC3", "Bradesco ON", "Bancos"],
+["BBDC4", "Bradesco", "Bancos"],
+["BBSE3", "BB Seguridade", "Seguros"],
+["BEEF3", "Minerva", "Frigoríficos"],
+["BPAC11", "BTG Pactual", "Bancos", "30306294000145"],
+["BRAP4", "Bradespar", "Mineração"],
+["BRAV3", "Brava", "Petróleo"],
+["CEAB3", "C&A", "Varejo de moda"],
+["CMIG4", "Cemig", "Energia elétrica"],
+["CMIN3", "CSN Mineração", "Mineração", "08902291000115"],
+["COGN3", "Cogna", "Educação"],
+["CPFE3", "CPFL", "Energia elétrica"],
+["CPLE3", "Copel", "Energia elétrica"],
+["CSAN3", "Cosan", "Holding e combustíveis"],
+["CSMG3", "Copasa", "Saneamento"],
+["CSNA3", "CSN", "Siderurgia", "33042730000104"],
+["CURY3", "Cury", "Construção"],
+["CXSE3", "Caixa Seguridade", "Seguros"],
+["CYRE3", "Cyrela", "Construção"],
+["DIRR3", "Direcional", "Construção"],
+["EGIE3", "Engie Brasil", "Energia elétrica"],
+["EMBJ3", "Embraer", "Aviação e defesa"],
+["ENEV3", "Eneva", "Energia e gás"],
+["ENGI11", "Energisa", "Energia elétrica"],
+["EQTL3", "Equatorial", "Energia elétrica"],
+["FLRY3", "Fleury", "Saúde"],
+["GGBR4", "Gerdau", "Siderurgia"],
+["GOAU4", "Metalúrgica Gerdau", "Siderurgia"],
+["HAPV3", "Hapvida", "Saúde"],
+["HYPE3", "Hypera", "Farmacêutica"],
+["IGTI11", "Iguatemi", "Shoppings"],
+["ISAE4", "ISA Energia", "Energia elétrica"],
+["ITSA4", "Itaúsa", "Bancos"],
+["ITUB4", "Itaú Unibanco", "Bancos"],
+["KLBN11", "Klabin", "Papel e celulose"],
+["LREN3", "Lojas Renner", "Varejo de moda"],
+["MBRF3", "MBRF (Marfrig)", "Frigoríficos", "03853896000140"],
+["MGLU3", "Magazine Luiza", "Varejo"],
+["MOTV3", "Motiva", "Infraestrutura"],
+["MRVE3", "MRV", "Construção"],
+["MULT3", "Multiplan", "Shoppings"],
+["NATU3", "Natura", "Consumo"],
+["PETR3", "Petrobras ON", "Petróleo"],
+["PETR4", "Petrobras", "Petróleo"],
+["POMO4", "Marcopolo", "Indústria"],
+["PRIO3", "PRIO", "Petróleo"],
+["PSSA3", "Porto Seguro", "Seguros"],
+["RADL3", "Raia Drogasil", "Farmácias"],
+["RAIL3", "Rumo", "Logística"],
+["RDOR3", "Rede D'Or", "Saúde"],
+["RENT3", "Localiza", "Aluguel de carros"],
+["SANB11", "Santander", "Bancos"],
+["SBSP3", "Sabesp", "Saneamento"],
+["SMFT3", "Smart Fit", "Consumo"],
+["SUZB3", "Suzano", "Papel e celulose"],
+["TAEE11", "Taesa", "Energia elétrica"],
+["TEND3", "Tenda", "Construção"],
+["TIMS3", "TIM", "Telecom"],
+["TOTS3", "Totvs", "Tecnologia"],
+["UGPA3", "Ultrapar", "Combustíveis"],
+["USIM5", "Usiminas", "Siderurgia"],
+["VALE3", "Vale", "Mineração"],
+["VAMO3", "Vamos", "Aluguel de máquinas"],
+["VBBR3", "Vibra", "Combustíveis"],
+["VIVA3", "Vivara", "Varejo"],
+["VIVT3", "Vivo", "Telecom"],
+["WEGE3", "WEG", "Indústria"],
+["YDUQ3", "Yduqs", "Educação"]
 ]

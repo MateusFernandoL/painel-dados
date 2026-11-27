@@ -242,6 +242,11 @@ def montar(lista, local=None, hoje=None):
         for cn, d in carregar([abrir_zip(f"dfp_cia_aberta_{a}.zip", local)], "DFP").items():
             dfp_por_ano[(cn, d.ref[:4])] = d
     tk = mapa_tickers([abrir_zip(f"fca_cia_aberta_{a}.zip", local) for a in (y, y - 1)])
+    # CNPJ informado na lista (quarto campo) para ações que o FCA não traz (conferido no calendário da CVM via BRAPI)
+    tem = {t for ts in tk.values() for t in ts}
+    for x in lista:
+        if len(x) > 3 and x[0] not in tem:
+            tk.setdefault(re.sub(r"\D", "", x[3]), set()).add(x[0])
     alvo = set(tickers)
     out, faltam = {}, set(alvo)
     for cn, tks in tk.items():
