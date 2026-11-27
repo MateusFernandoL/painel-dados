@@ -215,20 +215,20 @@ def eventos_ipe(zips, desde):
         for r in linhas(z, r"ipe_cia_aberta_\d{4}\.csv$"):
             col = lambda *k: next((r[c] for c in r if c and all(x in sem_acento(c) for x in k)), "")
             cat = col("categoria"); c = sem_acento(cat)
-            if not ("fato relevante" in c or "aviso aos acionistas" in c or "comunicado ao mercado" in c):
+            if not c.startswith(("fato relevante", "aviso aos acionistas", "comunicado ao mercado")):
                 continue
             dt = (col("data", "entrega") or col("data", "referencia"))[:10]
             if not dt or dt < desde:
                 continue
             cn = re.sub(r"\D", "", col("cnpj"))
-            out.setdefault(cn, []).append({"data": dt, "cat": cat.strip(), "assunto": (col("assunto") or col("tipo")).strip()[:180], "link": col("link").strip()})
+            out.setdefault(cn, []).append({"data": dt, "cat": cat.strip(), "assunto": (col("assunto") or col("tipo")).strip()[:140], "link": col("link").strip()})
     for cn in out:
         vistos, lim = set(), []
         for e in sorted(out[cn], key=lambda e: e["data"], reverse=True):
             k = (e["data"], e["assunto"])
             if k in vistos: continue
             vistos.add(k); lim.append(e)
-        out[cn] = lim[:6]
+        out[cn] = lim[:4]
     return out
 
 
