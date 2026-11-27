@@ -64,7 +64,8 @@ def main():
     lista = json.load(open(os.path.join(AQUI, "ibovespa.json"), encoding="utf-8"))
     out, falhas = {}, []
     ib = pegar("^BVSP"); ibc = compacto(ib) if ib else None
-    for s, _, _ in lista:
+    for x in lista:
+        s = x[0]
         q = pegar(s); c = compacto(q) if q else None
         if c: out[s] = c
         else: falhas.append(s)
