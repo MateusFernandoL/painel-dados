@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "40 13,15,17,19,21 * * 1-5"
   workflow_dispatch:
+    inputs:
+      teste_1ano:
+        description: "Só testar se a BRAPI grátis entrega 1 ano (não salva nada)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -23,11 +28,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Teste de 1 ano (manual)
+        if: ${{ inputs.teste_1ano }}
+        env:
+          BRAPI_TOKEN: ${{ secrets.BRAPI_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          for r in ("6mo", "1y"):
+              try:
+                  u = f"https://brapi.dev/api/quote/ITSA4?range={r}&interval=1d&token={os.environ['BRAPI_TOKEN']}"
+                  d = json.load(urllib.request.urlopen(u, timeout=40))["results"][0]
+                  print("RESULTADO", r, len(d.get("historicalDataPrice") or []), "pregões")
+              except Exception as e:
+                  print("RESULTADO", r, "erro", e)
+          PY
       - name: Buscar preços
+        if: ${{ !inputs.teste_1ano }}
         env:
           BRAPI_TOKEN: ${{ secrets.BRAPI_TOKEN }}
         run: python scan_precos.py
       - name: Salvar no repositório
+        if: ${{ !inputs.teste_1ano }}
         run: |
           git config user.name "painel-dados"
           git config user.email "actions@users.noreply.github.com"
