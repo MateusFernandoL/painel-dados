@@ -207,6 +207,31 @@ def balanco(doc):
     return caixa, divida, pl
 
 
+# ---------------------------------------------------------------- fatos relevantes e avisos (IPE)
+def eventos_ipe(zips, desde):
+    """CNPJ → lista de {data, cat, assunto, link} (fato relevante, comunicado e aviso aos acionistas) desde a data."""
+    out = {}
+    for z in zips:
+        for r in linhas(z, r"ipe_cia_aberta_\d{4}\.csv$"):
+            col = lambda *k: next((r[c] for c in r if c and all(x in sem_acento(c) for x in k)), "")
+            cat = col("categoria"); c = sem_acento(cat)
+            if not ("fato relevante" in c or "aviso aos acionistas" in c or "comunicado ao mercado" in c):
+                continue
+            dt = (col("data", "entrega") or col("data", "referencia"))[:10]
+            if not dt or dt < desde:
+                continue
+            cn = re.sub(r"\D", "", col("cnpj"))
+            out.setdefault(cn, []).append({"data": dt, "cat": cat.strip(), "assunto": (col("assunto") or col("tipo")).strip()[:180], "link": col("link").strip()})
+    for cn in out:
+        vistos, lim = set(), []
+        for e in sorted(out[cn], key=lambda e: e["data"], reverse=True):
+            k = (e["data"], e["assunto"])
+            if k in vistos: continue
+            vistos.add(k); lim.append(e)
+        out[cn] = lim[:6]
+    return out
+
+
 # ---------------------------------------------------------------- regras do painel
 def veredito(f, setor=""):
     lim = DLREGULADO if sem_acento(setor) in tuple(sem_acento(x) for x in SETOR_REGULADO) else DLLIMITE
@@ -247,6 +272,8 @@ def montar(lista, local=None, hoje=None):
     for x in lista:
         if len(x) > 3 and x[0] not in tem:
             tk.setdefault(re.sub(r"\D", "", x[3]), set()).add(x[0])
+    from datetime import timedelta
+    ipe = eventos_ipe([abrir_zip(f"ipe_cia_aberta_{a}.zip", local) for a in (y, y - 1)], (hoje - timedelta(days=90)).isoformat())
     alvo = set(tickers)
     out, faltam = {}, set(alvo)
     for cn, tks in tk.items():
@@ -286,6 +313,7 @@ def montar(lista, local=None, hoje=None):
         }
         ok, motivo = veredito(f, setor.get(meus[0], ""))
         f["saude"] = {"ok": ok, "motivo": motivo}
+        f["eventos"] = ipe.get(cn, [])
         for k in ("lucroTri", "lucro12m", "receita12m", "ebit12m", "ebitda12m", "dividaBruta", "caixa", "dividaLiq", "pl"):
             if f[k] is not None:
                 f[k] = round(f[k] / 1e6, 1)  # em R$ milhões
@@ -304,7 +332,8 @@ def montar(lista, local=None, hoje=None):
             print(f"diagnóstico {t}: CNPJ {cn} no FCA; ITR={'sim' if cn in itr else 'não'} DFP={'sim' if cn in dfp else 'não'}", file=sys.stderr)
     return {
         "gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "fonte": "Portal Dados Abertos CVM (ITR, DFP, FCA) — https://dados.cvm.gov.br",
+        "fonte": "Portal Dados Abertos CVM (ITR, DFP, FCA, IPE) — https://dados.cvm.gov.br",
+        "eventosObs": "fatos relevantes, comunicados e avisos aos acionistas dos últimos 90 dias; a CVM atualiza este arquivo 1 vez por semana",
         "licenca": "Open Database License (ODbL) — dados da CVM; cálculos do painel",
         "unidade": "R$ milhões",
         "regra": f"saude.ok = lucro positivo (trimestre e 12 meses) e dívida líquida ≤ {DLLIMITE:.0f}× EBITDA; bancos só pelo lucro",

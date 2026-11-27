@@ -72,7 +72,14 @@ def main():
         time.sleep(0.4)
     if len(out) < 60 or not ibc:
         sys.exit(f"só {len(out)} ações (falhas: {', '.join(falhas)}); arquivo anterior mantido")
-    doc = {"gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "fonte": "BRAPI (atraso de até 30 min)",
+    # consultas da BRAPI feitas pelo GitHub neste mês (o painel soma com as dele para não passar de 15.000)
+    mes = datetime.now(timezone.utc).strftime("%Y-%m"); n = len(lista) + 1
+    try:
+        ant = json.load(open(os.path.join(AQUI, "dados", "precos.json"), encoding="utf-8")).get("consultasMes") or {}
+        if ant.get("mes") == mes: n += int(ant.get("n") or 0)
+    except Exception:
+        pass
+    doc = {"gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "fonte": "BRAPI (atraso de até 30 min)", "consultasMes": {"mes": mes, "n": n},
            "ibov": {k: ibc[k] for k in ("price", "chg", "time", "high52", "t", "c")}, "falhas": falhas, "acoes": out}
     os.makedirs(os.path.join(AQUI, "dados"), exist_ok=True)
     with open(os.path.join(AQUI, "dados", "precos.json"), "w", encoding="utf-8") as fh:

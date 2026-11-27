@@ -40,4 +40,9 @@ zipa("dfp_cia_aberta_2025.zip",{"dfp_cia_aberta_DRE_con_2025.csv":"\n".join(dre2
 fca="CNPJ_Companhia;Data_Referencia;Versao;ID_Documento;Valor_Mobiliario;Sigla_Classe_Acao_Preferencial;Classe_Acao_Preferencial;Codigo_Negociacao;Composicao_BDR_Unit;Mercado\n"
 fca+="11.111.111/0001-11;2026-01-01;1;1;Ações Ordinárias;;;VBBR3;;Bolsa\n22.222.222/0001-22;2026-01-01;1;1;Ações Preferenciais;PN;;ITUB4;;Bolsa\n22.222.222/0001-22;2026-01-01;1;1;Ações Ordinárias;;;ITUB3;;Bolsa\n33.333.333/0001-33;2026-01-01;1;1;Ações Ordinárias;;;MGLU3;;Bolsa\n"
 zipa("fca_cia_aberta_2026.zip",{"fca_cia_aberta_valor_mobiliario_2026.csv":fca})
+ipe="CNPJ_Companhia;Nome_Companhia;Codigo_CVM;Data_Referencia;Categoria;Tipo;Especie;Assunto;Data_Entrega;Tipo_Apresentacao;Protocolo_Entrega;Versao;Link_Download\n"
+ipe+="11.111.111/0001-11;VIBRA;1;2026-11-20;Fato Relevante;;;Aquisição de participação;2026-11-21;AP;1;1;https://www.rad.cvm.gov.br/x1\n"
+ipe+="11.111.111/0001-11;VIBRA;1;2026-11-10;Aviso aos Acionistas;;;Pagamento de JCP;2026-11-10;AP;2;1;https://www.rad.cvm.gov.br/x2\n"
+ipe+="11.111.111/0001-11;VIBRA;1;2026-11-10;Assembleia;;;Edital;2026-11-10;AP;3;1;https://www.rad.cvm.gov.br/x3\n"
+zipa("ipe_cia_aberta_2026.zip",{"ipe_cia_aberta_2026.csv":ipe})
 print("ok")
