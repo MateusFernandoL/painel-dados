@@ -214,6 +214,8 @@ def veredito(f):
         return True, "lucro positivo (banco: dívida/EBITDA não se aplica)"
     if f["dlEbitda"] is None:
         return (True, "lucro positivo e caixa maior que a dívida") if (f["dividaLiq"] is not None and f["dividaLiq"] <= 0) else (None, "sem EBITDA para medir a dívida")
+    if f["dividaLiq"] is not None and f["dividaLiq"] <= 0:
+        return True, "lucro positivo e caixa maior que a dívida"
     if f["dlEbitda"] > DLLIMITE:
         return False, f"dívida líquida de {f['dlEbitda']:.1f}× o EBITDA (limite {DLLIMITE:.0f}×)".replace(".", ",")
     return True, f"lucro positivo e dívida líquida de {f['dlEbitda']:.1f}× o EBITDA".replace(".", ",")
