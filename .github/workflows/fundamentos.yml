@@ -1,0 +1,33 @@
+name: Fundamentos CVM
+
+# Toda segunda às 6h17 (Brasília) e quando você clicar em "Run workflow".
+# A CVM atualiza os dados abertos uma vez por semana.
+on:
+  schedule:
+    - cron: "17 9 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["cvm_fundamentos.py", "tickers.txt", ".github/workflows/fundamentos.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Calcular fundamentos
+        run: python cvm_fundamentos.py --saida dados/fundamentos.json
+      - name: Salvar no repositório
+        run: |
+          git config user.name "painel-dados"
+          git config user.email "actions@users.noreply.github.com"
+          git add dados/fundamentos.json
+          git diff --cached --quiet || git commit -m "Fundamentos CVM $(date -u +%Y-%m-%d)"
+          git push
