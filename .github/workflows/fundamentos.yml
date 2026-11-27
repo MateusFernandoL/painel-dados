@@ -8,10 +8,14 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["cvm_fundamentos.py", "tickers.txt", ".github/workflows/fundamentos.yml"]
+    paths: ["cvm_fundamentos.py", "ibovespa.json", ".github/workflows/fundamentos.yml"]
 
 permissions:
   contents: write
+
+concurrency:
+  group: dados
+  cancel-in-progress: false
 
 jobs:
   atualizar:
@@ -30,4 +34,4 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add dados/fundamentos.json
           git diff --cached --quiet || git commit -m "Fundamentos CVM $(date -u +%Y-%m-%d)"
-          git push
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done

@@ -10,13 +10,13 @@ Fundamentos oficiais das 76 ações do Ibovespa para o **Painel Swing Trade B3**
 ## Regra de saúde (igual à do painel)
 
 - Lucro positivo no último trimestre **e** em 12 meses.
-- Dívida líquida até **3× o EBITDA** de 12 meses.
-- Bancos: só o lucro (dívida/EBITDA não se aplica a banco).
+- Dívida líquida até **3× o EBITDA** de 12 meses; **4,5×** para energia elétrica e saneamento (receita regulada).
+- Bancos e seguradoras: só o lucro e o ROE.
 
 ## Arquivos
 
 - `cvm_fundamentos.py` — o programa (só Python padrão, nada para instalar)
-- `tickers.txt` — lista do Ibovespa (carteira teórica B3, 08/09 a 31/12/2026). **Atualizar em janeiro de 2027.**
+- `ibovespa.json` — **única** lista do Ibovespa do sistema (ticker, nome, setor). O painel lê daqui. Carteira teórica B3 de 08/09 a 31/12/2026: **atualizar em janeiro de 2027**.
 - `teste/` — dados sintéticos no formato da CVM para testar sem internet: `python teste/gerar.py` e `python cvm_fundamentos.py --local teste --hoje 2026-11-27`
 
 Não é recomendação de investimento.

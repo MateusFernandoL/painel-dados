@@ -19,6 +19,9 @@ from datetime import date, datetime, timezone
 
 BASE = "https://dados.cvm.gov.br/dados/CIA_ABERTA/DOC"
 DLLIMITE = 3.0  # regra do painel: dívida líquida até 3× o EBITDA
+DLREGULADO = 4.5  # decisão de 27/11: elétricas, transmissoras e saneamento (receita regulada) até 4,5×
+SETOR_REGULADO = ("energia elétrica", "saneamento")
+SETOR_FINANCEIRO = ("bancos", "seguros")  # avaliadas só pelo lucro e ROE
 
 
 def sem_acento(s):
@@ -205,20 +208,22 @@ def balanco(doc):
 
 
 # ---------------------------------------------------------------- regras do painel
-def veredito(f):
+def veredito(f, setor=""):
+    lim = DLREGULADO if sem_acento(setor) in tuple(sem_acento(x) for x in SETOR_REGULADO) else DLLIMITE
     if f["lucro12m"] is None and f["lucroTri"] is None:
         return None, "sem dado de lucro na CVM"
     if (f["lucro12m"] is not None and f["lucro12m"] <= 0) or (f["lucroTri"] is not None and f["lucroTri"] <= 0):
         return False, "prejuízo no " + ("último trimestre" if (f["lucroTri"] or 0) <= 0 else "acumulado de 12 meses")
     if f["banco"]:
-        return True, "lucro positivo (banco: dívida/EBITDA não se aplica)"
+        return True, "lucro positivo (" + ("banco" if f["tipo"] == "banco" else "financeira") + ": dívida/EBITDA não se aplica)"
     if f["dlEbitda"] is None:
         return (True, "lucro positivo e caixa maior que a dívida") if (f["dividaLiq"] is not None and f["dividaLiq"] <= 0) else (None, "sem EBITDA para medir a dívida")
     if f["dividaLiq"] is not None and f["dividaLiq"] <= 0:
         return True, "lucro positivo e caixa maior que a dívida"
-    if f["dlEbitda"] > DLLIMITE:
-        return False, f"dívida líquida de {f['dlEbitda']:.1f}× o EBITDA (limite {DLLIMITE:.0f}×)".replace(".", ",")
-    return True, f"lucro positivo e dívida líquida de {f['dlEbitda']:.1f}× o EBITDA".replace(".", ",")
+    lt = f"{lim:.1f}".replace(".0", "").replace(".", ",") + "×" + (" para empresa regulada" if lim != DLLIMITE else "")
+    if f["dlEbitda"] > lim:
+        return False, f"dívida líquida de {f['dlEbitda']:.1f}".replace(".", ",") + f"× o EBITDA (limite {lt})"
+    return True, f"lucro positivo e dívida líquida de {f['dlEbitda']:.1f}".replace(".", ",") + f"× o EBITDA (limite {lt})"
 
 
 def trimestre(ref, tipo):
@@ -226,7 +231,8 @@ def trimestre(ref, tipo):
     return ("4T" if tipo == "DFP" else f"{(m + 2) // 3}T") + a
 
 
-def montar(tickers, local=None, hoje=None):
+def montar(lista, local=None, hoje=None):
+    tickers = [x[0] for x in lista]; setor = {x[0]: x[2] for x in lista}
     hoje = hoje or date.today()
     y = hoje.year
     itr = carregar([abrir_zip(f"itr_cia_aberta_{a}.zip", local) for a in (y, y - 1)], "ITR")
@@ -261,18 +267,19 @@ def montar(tickers, local=None, hoje=None):
             q = periodo(ultimo, "ultimo", False)
             ltri = lucro(q) if q else None
         caixa, divida, pl = balanco(ultimo)
-        banco = eh_banco(ultimo)
+        financeira = any(sem_acento(setor.get(t, "")) in SETOR_FINANCEIRO for t in meus)
+        banco = eh_banco(ultimo) or financeira
         ebitda = (e12 + da12) if (e12 is not None and da12 is not None) else e12
         dl = divida - caixa if not banco else None
         f = {
             "empresa": ultimo.nome.strip(), "cnpj": cn, "periodo": trimestre(ultimo.ref, ultimo.tipo), "referencia": ultimo.ref, "documento": ultimo.tipo,
-            "banco": banco, "lucroTri": ltri, "lucro12m": l12, "receita12m": r12, "ebit12m": e12, "ebitda12m": ebitda if not banco else None,
+            "banco": banco, "tipo": "banco" if eh_banco(ultimo) else ("financeira" if financeira else "empresa"), "lucroTri": ltri, "lucro12m": l12, "receita12m": r12, "ebit12m": e12, "ebitda12m": ebitda if not banco else None,
             "ebitdaSemDA": (not banco and da12 is None and e12 is not None),
             "dividaBruta": divida if not banco else None, "caixa": caixa if not banco else None, "dividaLiq": dl,
             "dlEbitda": round(dl / ebitda, 2) if (dl is not None and ebitda and ebitda > 0) else None,
             "pl": pl, "roe12m": round(l12 / pl, 4) if (l12 is not None and pl and pl > 0) else None,
         }
-        ok, motivo = veredito(f)
+        ok, motivo = veredito(f, setor.get(meus[0], ""))
         f["saude"] = {"ok": ok, "motivo": motivo}
         for k in ("lucroTri", "lucro12m", "receita12m", "ebit12m", "ebitda12m", "dividaBruta", "caixa", "dividaLiq", "pl"):
             if f[k] is not None:
@@ -280,6 +287,16 @@ def montar(tickers, local=None, hoje=None):
         for t in meus:
             out[t] = f
             faltam.discard(t)
+    # diagnóstico: por que faltou (aparece no log do GitHub Actions)
+    cn_de = {t: cn for cn, ts in tk.items() for t in ts}
+    for t in sorted(faltam):
+        cn = cn_de.get(t)
+        if not cn:
+            raiz = t[:4]
+            parecidos = sorted({x for ts in tk.values() for x in ts if x.startswith(raiz)})
+            print(f"diagnóstico {t}: ticker não está no FCA (mesma raiz no FCA: {parecidos or 'nenhum'})", file=sys.stderr)
+        else:
+            print(f"diagnóstico {t}: CNPJ {cn} no FCA; ITR={'sim' if cn in itr else 'não'} DFP={'sim' if cn in dfp else 'não'}", file=sys.stderr)
     return {
         "gerado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "fonte": "Portal Dados Abertos CVM (ITR, DFP, FCA) — https://dados.cvm.gov.br",
@@ -287,6 +304,8 @@ def montar(tickers, local=None, hoje=None):
         "unidade": "R$ milhões",
         "regra": f"saude.ok = lucro positivo (trimestre e 12 meses) e dívida líquida ≤ {DLLIMITE:.0f}× EBITDA; bancos só pelo lucro",
         "faltam": sorted(faltam),
+        "ibov": lista,
+        "ibovVigencia": "carteira teórica B3 de 08/09 a 31/12/2026 — atualizar em janeiro/2027",
         "acoes": dict(sorted(out.items())),
     }
 
@@ -296,8 +315,8 @@ if __name__ == "__main__":
     local = args[args.index("--local") + 1] if "--local" in args else None
     saida = args[args.index("--saida") + 1] if "--saida" in args else "dados/fundamentos.json"
     hoje = date.fromisoformat(args[args.index("--hoje") + 1]) if "--hoje" in args else None
-    tickers = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tickers.txt")) if l.strip()]
-    r = montar(tickers, local, hoje)
+    lista = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibovespa.json"), encoding="utf-8"))
+    r = montar(lista, local, hoje)
     os.makedirs(os.path.dirname(saida) or ".", exist_ok=True)
     with open(saida, "w", encoding="utf-8") as fh:
         json.dump(r, fh, ensure_ascii=False, separators=(",", ":"))

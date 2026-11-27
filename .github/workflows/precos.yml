@@ -1,0 +1,37 @@
+name: Preços BRAPI
+
+# Dias úteis, a cada 2 horas no pregão (10h40, 12h40, 14h40, 16h40 e 18h40 de Brasília).
+# 77 consultas por vez × 5 vezes × ~21 dias ≈ 8.100 consultas/mês (o grátis da BRAPI dá 15.000).
+on:
+  schedule:
+    - cron: "40 13,15,17,19,21 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dados
+  cancel-in-progress: false
+
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Buscar preços
+        env:
+          BRAPI_TOKEN: ${{ secrets.BRAPI_TOKEN }}
+        run: python scan_precos.py
+      - name: Salvar no repositório
+        run: |
+          git config user.name "painel-dados"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A dados/
+          git diff --cached --quiet && exit 0
+          git commit -m "Preços $(date -u +%Y-%m-%dT%H:%M)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
