@@ -1,0 +1,36 @@
+name: Histórico CVM (estudo)
+
+# Só roda quando você clicar em "Run workflow". Baixa os balanços da CVM de 2011 até hoje
+# e salva um resumo em dados/cvm_historico.json.gz (CVM Dados Abertos, licença ODbL).
+on:
+  workflow_dispatch:
+    inputs:
+      de:
+        description: "Primeiro ano"
+        default: "2011"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dados
+  cancel-in-progress: false
+
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Baixar e resumir os balanços
+        run: python cvm_historico.py --de "${{ inputs.de }}" --saida dados/cvm_historico.json.gz
+      - name: Salvar no repositório
+        run: |
+          git config user.name "painel-dados"
+          git config user.email "actions@users.noreply.github.com"
+          git add dados/cvm_historico.json.gz
+          git diff --cached --quiet || git commit -m "Histórico CVM $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
