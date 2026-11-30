@@ -9,7 +9,8 @@ Fonte: Portal Dados Abertos CVM (https://dados.cvm.gov.br), licença ODbL.
 
 Para cada CNPJ e cada balanço (1ª versão entregue, para não usar correções que ainda não existiam):
   referência, data de entrega, tipo (ITR/DFP), lucro e receita e EBIT acumulados no ano (e do mesmo
-  período do ano anterior), patrimônio líquido, ativo total, caixa, dívida bruta, nº de ações (sem tesouraria).
+  período do ano anterior), patrimônio líquido, ativo total, caixa, dívida bruta, nº de ações (sem tesouraria)
+  e dividendos + juros sobre capital PAGOS no ano até a data (fluxo de caixa, 6.03).
 
 Saída: dados/cvm_historico.json.gz (≈ alguns MB). Só biblioteca padrão.
 Uso: python cvm_historico.py [--de 2011] [--local PASTA_COM_ZIPS] [--saida dados/cvm_historico.json.gz]
@@ -94,7 +95,7 @@ def processar(z, tipo, saida):
     # 2) demonstrações: consolidado vence o individual
     acc = {}  # (cn, ref, consol) -> dados
     for consol in ("con", "ind"):
-        for demo in ("DRE", "BPA", "BPP"):
+        for demo in ("DRE", "BPA", "BPP", "DFC_MI", "DFC_MD"):
             for r in ler(z, rf"_{demo}_{consol}_\d{{4}}\.csv$"):
                 cn, ref = cnpj(r), r.get("DT_REFER", "")
                 if (cn, ref) not in v1 or int(num(r.get("VERSAO")) or 0) != v1[(cn, ref)][0]:
@@ -106,6 +107,13 @@ def processar(z, tipo, saida):
                 cd, ds = r.get("CD_CONTA", ""), sem_acento(r.get("DS_CONTA", ""))
                 ult = not sem_acento(r.get("ORDEM_EXERC", "")).startswith("pen")  # ÚLTIMO / PENÚLTIMO
                 d = acc.setdefault((cn, ref, consol), {"fl": {}, "banco": False})
+                if demo.startswith("DFC"):
+                    # dividendos e juros sobre capital PAGOS no período (atividades de financiamento, 6.03.*), acumulado do ano
+                    if ult and cd.startswith("6.03.") and re.search(r"dividendo|juros sobre (o )?capital", ds) and not re.search(r"receb", ds):
+                        k = ("u", r.get("DT_INI_EXERC", ""), r.get("DT_FIM_EXERC", ""))
+                        d.setdefault("div", {}).setdefault(k, 0.0)
+                        d["div"][k] += abs(v)
+                    continue
                 if demo == "DRE":
                     if "intermediacao financeira" in ds:
                         d["banco"] = True
@@ -150,7 +158,8 @@ def processar(z, tipo, saida):
         alvo["banco"] = alvo["banco"] or d["banco"]
         alvo["docs"][(ref, tipo)] = {"consol": consol, "receb": v1[(cn, ref)][1],
             "luc": a.get("luc"), "luc_ant": b.get("luc"), "rec": a.get("rec"), "rec_ant": b.get("rec"), "ebit": a.get("ebit"), "ebit_ant": b.get("ebit"),
-            "pl": d.get("pl"), "ativo": d.get("ativo"), "caixa": d.get("caixa"), "divida": d.get("divida"), "acoes": acoes.get((cn, ref))}
+            "pl": d.get("pl"), "ativo": d.get("ativo"), "caixa": d.get("caixa"), "divida": d.get("divida"), "acoes": acoes.get((cn, ref)),
+            "div_pago": (lambda dv: dv[min(dv, key=lambda k: (k[2] != max(x[2] for x in dv), k[1]))] if dv else None)(d.get("div", {}))}
 
 
 def main():
@@ -170,7 +179,7 @@ def main():
         for cn, tks in tickers_do_ano(zf).items():
             TK.setdefault(cn, {}).setdefault(str(ano), sorted(tks))
         del zf
-    cols = ["ref", "receb", "tipo", "consol", "luc", "luc_ant", "rec", "rec_ant", "ebit", "ebit_ant", "pl", "ativo", "caixa", "divida", "acoes"]
+    cols = ["ref", "receb", "tipo", "consol", "luc", "luc_ant", "rec", "rec_ant", "ebit", "ebit_ant", "pl", "ativo", "caixa", "divida", "acoes", "div_pago"]
     out = {"fonte": "CVM Dados Abertos (dados.cvm.gov.br), licença ODbL", "gerado": date.today().isoformat(), "colunas": cols, "cias": {}}
     for cn, v in S.items():
         docs = sorted(([ref, d["receb"], tipo] + [d[c] for c in cols[3:]] for (ref, tipo), d in v["docs"].items()), key=lambda x: (x[0], x[2]))
