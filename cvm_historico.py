@@ -77,13 +77,20 @@ def processar(z, tipo, saida):
     """Lê um ZIP (ITR ou DFP de um ano) e acrescenta os balanços em saida[cnpj][(ref, tipo)]."""
     if not z:
         return
-    # 1) índice: versão mais antiga entregue de cada (cnpj, referência) e a data de entrega dela
-    v1 = {}
+    # 1) índice: data de entrega de cada versão. A CVM publica só a versão mais recente das demonstrações,
+    #    então usamos essa versão e a data em que ELA foi entregue (conservador: nada antes de existir).
+    receb = {}
     for r in ler(z, rf"^{tipo}_cia_aberta_\d{{4}}\.csv$"):
         cn, ref, ver = cnpj(r), r.get("DT_REFER", ""), int(num(r.get("VERSAO")) or 0)
         rec = (r.get("DT_RECEB", "") or "")[:10]
-        if cn and ref and rec and ((cn, ref) not in v1 or ver < v1[(cn, ref)][0]):
-            v1[(cn, ref)] = (ver, rec)
+        if cn and ref and rec:
+            receb[(cn, ref, ver)] = rec
+    vmax = {}
+    for consol in ("con", "ind"):
+        for r in ler(z, rf"_DRE_{consol}_\d{{4}}\.csv$"):
+            k = (cnpj(r), r.get("DT_REFER", "")); vmax[k] = max(vmax.get(k, 0), int(num(r.get("VERSAO")) or 0))
+    v1 = {k: (v, receb.get((k[0], k[1], v)) or max((d for (c, f, _), d in receb.items() if (c, f) == k), default=None)) for k, v in vmax.items()}
+    v1 = {k: x for k, x in v1.items() if x[1]}
     # 2) demonstrações: consolidado vence o individual
     acc = {}  # (cn, ref, consol) -> dados
     for consol in ("con", "ind"):
@@ -110,7 +117,7 @@ def processar(z, tipo, saida):
                         if nome not in d["fl"][k]:
                             d["fl"][k][nome] = v
                 elif ult:
-                    if cd == "2.03" or (cd.startswith("2.") and cd.count(".") == 1 and "patrimonio liquido" in ds):
+                    if cd.startswith("2.") and cd.count(".") == 1 and "patrimonio liquido" in ds:
                         d.setdefault("pl", v)
                     elif cd == "1":
                         d["ativo"] = v
