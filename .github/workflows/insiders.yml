@@ -1,0 +1,33 @@
+name: Compras de diretores CVM (estudo)
+
+# Só roda quando você clicar em "Run workflow". Baixa da CVM as compras e vendas de ações feitas por
+# controladores, diretores, conselheiros e pela própria companhia (recompra), mês a mês, de 2018 até hoje,
+# e salva em dados/cvm_insiders.json.gz (CVM Dados Abertos, licença ODbL).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dados
+  cancel-in-progress: false
+
+jobs:
+  insiders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Baixar e resumir as negociações
+        run: python cvm_insiders.py --de 2018 --saida dados/cvm_insiders.json.gz
+      - name: Salvar no repositório
+        run: |
+          git config user.name "painel-dados"
+          git config user.email "actions@users.noreply.github.com"
+          git add dados/cvm_insiders.json.gz
+          git diff --cached --quiet || git commit -m "Compras de diretores CVM $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
